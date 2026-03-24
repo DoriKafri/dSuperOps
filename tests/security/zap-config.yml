@@ -1,0 +1,106 @@
+---
+env:
+  parameters:
+    failOnError: true
+    failOnWarning: false
+
+  vars:
+    targetUrl: "http://localhost:3000"
+
+automation:
+  - type: request
+    tasks:
+      - type: requestor
+        targets:
+          - {url: ${env:targetUrl}/}
+          - {url: "${env:targetUrl}/login"}
+          - {url: "${env:targetUrl}/dashboard"}
+          - {url: "${env:targetUrl}/tickets"}
+          - {url: "${env:targetUrl}/assets"}
+          - {url: "${env:targetUrl}/clients"}
+          - {url: "${env:targetUrl}/alerts"}
+          - {url: "${env:targetUrl}/reports"}
+
+      - type: passiveScan
+        parameters:
+          maxAlertsPerRule: 10
+          scanOnlyHttps: false
+
+      - type: activeScan
+        parameters:
+          # Configure active scan parameters
+          injectableParameterLocation: any
+          attackStrength: MEDIUM
+          alertThreshold: MEDIUM
+
+rules:
+  # SQL Injection
+  - id: 40018
+    name: "SQL Injection"
+    enabled: true
+    threshold: MEDIUM
+
+  # Cross-site Scripting (XSS)
+  - id: 40019
+    name: "XSS"
+    enabled: true
+    threshold: MEDIUM
+
+  # Cross-site Request Forgery (CSRF)
+  - id: 40017
+    name: "CSRF"
+    enabled: true
+    threshold: MEDIUM
+
+  # Authentication Bypass
+  - id: 40014
+    name: "Authentication Bypass"
+    enabled: true
+    threshold: HIGH
+
+  # Insecure Cryptographic Storage
+  - id: 10095
+    name: "Insecure Cryptographic Storage"
+    enabled: true
+    threshold: HIGH
+
+  # Missing Authentication
+  - id: 40013
+    name: "Missing Authentication"
+    enabled: true
+    threshold: HIGH
+
+  # Unvalidated Redirects and Forwards
+  - id: 40015
+    name: "Unvalidated Redirects"
+    enabled: true
+    threshold: MEDIUM
+
+  # Sensitive Data Exposure
+  - id: 10041
+    name: "Sensitive Data Exposure"
+    enabled: true
+    threshold: MEDIUM
+
+  # Broken Access Control
+  - id: 40016
+    name: "Broken Access Control"
+    enabled: true
+    threshold: HIGH
+
+report:
+  template: modern
+  reportDir: ./test-results
+  reportFile: zap-report.html
+
+configuration:
+  spider:
+    maxDuration: 10
+    maxDepth: 5
+    threadCount: 10
+    maxChildren: 50
+
+  activeScan:
+    maxDuration: 30
+    delayInMs: 0
+    threadCount: 2

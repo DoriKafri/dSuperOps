@@ -1,0 +1,101 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    "**/.env",
+    "**/.env.local",
+    "**/.env.*.local"
+  ],
+  "globalEnv": [
+    "NODE_ENV"
+  ],
+  "pipeline": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "build/**"
+      ],
+      "cache": true
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "outputs": [
+        ".eslintcache"
+      ],
+      "cache": true
+    },
+    "format": {
+      "cache": false
+    },
+    "typecheck": {
+      "outputs": [
+        ".tsbuildinfo"
+      ],
+      "cache": true
+    },
+    "test": {
+      "outputs": [
+        "coverage/**"
+      ],
+      "cache": true
+    },
+    "test:unit": {
+      "outputs": [
+        "coverage/**"
+      ],
+      "cache": true
+    },
+    "test:integration": {
+      "outputs": [
+        "coverage/**"
+      ],
+      "cache": false
+    },
+    "test:e2e": {
+      "outputs": [
+        "test-results/**"
+      ],
+      "cache": false
+    },
+    "test:ui": {
+      "cache": false
+    },
+    "test:performance": {
+      "outputs": [
+        "performance-results/**"
+      ],
+      "cache": false
+    },
+    "test:security": {
+      "outputs": [
+        "security-results/**"
+      ],
+      "cache": false
+    },
+    "test:agent": {
+      "cache": false
+    },
+    "test:all": {
+      "dependsOn": [
+        "test:unit",
+        "test:integration",
+        "test:e2e"
+      ],
+      "cache": false
+    },
+    "db:migrate": {
+      "cache": false,
+      "persistent": true
+    },
+    "db:seed": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

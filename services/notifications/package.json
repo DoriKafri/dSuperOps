@@ -1,0 +1,28 @@
+{
+  "name": "@dsuperops/notifications-service",
+  "version": "1.0.0",
+  "description": "Multi-channel notification service for dSuperOps",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "watch": "tsc --watch"
+  },
+  "dependencies": {
+    "@dsuperops/shared": "workspace:*",
+    "@prisma/client": "^5.0.0",
+    "express": "^4.18.0",
+    "nodemailer": "^6.9.0",
+    "dotenv": "^16.0.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.0",
+    "@types/node": "^20.0.0",
+    "@types/nodemailer": "^6.4.0",
+    "typescript": "^5.0.0",
+    "ts-node": "^10.0.0"
+  }
+}

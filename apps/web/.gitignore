@@ -1,0 +1,17 @@
+dist
+node_modules
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+.idea
+.vscode
+*.swp
+*.swo
+*~
+.cache
+build
+coverage
+.eslintcache
+tsconfig.tsbuildinfo

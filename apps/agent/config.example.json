@@ -1,0 +1,11 @@
+{
+  "server_url": "http://rmm-server.example.com",
+  "device_id": "",
+  "tenant_id": "your-tenant-id",
+  "heartbeat_interval": "30s",
+  "telemetry_interval": "5m",
+  "cert_path": "/etc/dsuperops/agent.crt",
+  "key_path": "/etc/dsuperops/agent.key",
+  "log_level": "info",
+  "queue_dir": "./queue"
+}

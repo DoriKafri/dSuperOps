@@ -1,0 +1,122 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: dsuperops-postgres
+    environment:
+      POSTGRES_USER: dsuperops
+      POSTGRES_PASSWORD: dsuperops_dev_password
+      POSTGRES_DB: dsuperops
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dsuperops -d dsuperops"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dsuperops-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: dsuperops-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dsuperops-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass ""
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg15
+    container_name: dsuperops-timescaledb
+    environment:
+      POSTGRES_USER: dsuperops
+      POSTGRES_PASSWORD: dsuperops_dev_password
+      POSTGRES_DB: dsuperops_metrics
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
+    ports:
+      - "5433:5432"
+    volumes:
+      - timescaledb_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dsuperops -d dsuperops_metrics"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dsuperops-network
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    container_name: dsuperops-minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin_dev_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dsuperops-network
+    restart: unless-stopped
+    command: minio server /data --console-address ":9001"
+    entrypoint: sh
+    command: -c 'mkdir -p /data/dsuperops && minio server /data --console-address ":9001"'
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    container_name: dsuperops-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - xpack.ml.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dsuperops-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  timescaledb_data:
+    driver: local
+  minio_data:
+    driver: local
+  elasticsearch_data:
+    driver: local
+
+networks:
+  dsuperops-network:
+    driver: bridge

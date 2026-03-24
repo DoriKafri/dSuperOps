@@ -1,0 +1,73 @@
+name: Release Agent
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-agent:
+    name: Build Agent Binaries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v4
+        with:
+          go-version: '1.22'
+
+      - name: Build for macOS (Intel)
+        run: |
+          cd packages/agent
+          GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dsuperops-agent-darwin-amd64
+        env:
+          GO111MODULE: on
+
+      - name: Build for macOS (ARM64)
+        run: |
+          cd packages/agent
+          GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dsuperops-agent-darwin-arm64
+        env:
+          GO111MODULE: on
+
+      - name: Build for Linux (x86_64)
+        run: |
+          cd packages/agent
+          GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dsuperops-agent-linux-amd64
+        env:
+          GO111MODULE: on
+
+      - name: Build for Linux (ARM64)
+        run: |
+          cd packages/agent
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dsuperops-agent-linux-arm64
+        env:
+          GO111MODULE: on
+
+      - name: Build for Windows (x86_64)
+        run: |
+          cd packages/agent
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dsuperops-agent-windows-amd64.exe
+        env:
+          GO111MODULE: on
+
+      - name: Create release checksums
+        run: |
+          cd packages/agent
+          sha256sum dsuperops-agent-* > CHECKSUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            packages/agent/dsuperops-agent-darwin-amd64
+            packages/agent/dsuperops-agent-darwin-arm64
+            packages/agent/dsuperops-agent-linux-amd64
+            packages/agent/dsuperops-agent-linux-arm64
+            packages/agent/dsuperops-agent-windows-amd64.exe
+            packages/agent/CHECKSUMS.txt
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

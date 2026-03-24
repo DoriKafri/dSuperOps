@@ -1,0 +1,99 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "removeComments": false,
+    "noEmit": false,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "strictPropertyInitialization": true,
+    "noImplicitThis": true,
+    "alwaysStrict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "allowUnusedLabels": false,
+    "allowUnreachableCode": false,
+    "baseUrl": ".",
+    "paths": {
+      "@dsuperops/api/*": [
+        "apps/api/src/*"
+      ],
+      "@dsuperops/web/*": [
+        "apps/web/src/*"
+      ],
+      "@dsuperops/mobile/*": [
+        "apps/mobile/src/*"
+      ],
+      "@dsuperops/agent/*": [
+        "apps/agent/src/*"
+      ],
+      "@dsuperops/common/*": [
+        "packages/common/src/*"
+      ],
+      "@dsuperops/types/*": [
+        "packages/types/src/*"
+      ],
+      "@dsuperops/database/*": [
+        "packages/database/src/*"
+      ],
+      "@dsuperops/auth/*": [
+        "packages/auth/src/*"
+      ],
+      "@dsuperops/logger/*": [
+        "packages/logger/src/*"
+      ],
+      "@dsuperops/utils/*": [
+        "packages/utils/src/*"
+      ],
+      "@dsuperops/rmm-service/*": [
+        "services/rmm/src/*"
+      ],
+      "@dsuperops/psa-service/*": [
+        "services/psa/src/*"
+      ],
+      "@dsuperops/billing-service/*": [
+        "services/billing/src/*"
+      ]
+    },
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".turbo",
+    ".next",
+    "build"
+  ]
+}

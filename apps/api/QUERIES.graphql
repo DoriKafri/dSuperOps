@@ -1,0 +1,1007 @@
+# dSuperOps GraphQL API - Example Queries & Mutations
+
+# ============================================================================
+# AUTHENTICATION
+# ============================================================================
+
+# Login
+mutation Login {
+  login(email: "admin@example.com", password: "password123") {
+    accessToken
+    refreshToken
+    expiresIn
+  }
+}
+
+# Sign Up
+mutation Signup {
+  signup(
+    input: {
+      email: "newuser@acme.com"
+      password: "securePassword123"
+      firstName: "John"
+      lastName: "Doe"
+      companyName: "ACME Corp"
+    }
+  ) {
+    accessToken
+    refreshToken
+    expiresIn
+  }
+}
+
+# Refresh Token
+mutation RefreshToken {
+  refreshToken(refreshToken: "your-refresh-token-here") {
+    accessToken
+    refreshToken
+    expiresIn
+  }
+}
+
+# Generate API Token
+mutation GenerateApiToken {
+  generateApiToken(name: "Integration API Key") {
+    id
+    key
+    name
+    lastUsed
+    createdAt
+  }
+}
+
+# Current User
+query GetMe {
+  me {
+    id
+    email
+    firstName
+    lastName
+    role
+    tenantId
+    isActive
+    lastLogin
+    createdAt
+  }
+}
+
+# ============================================================================
+# CLIENTS
+# ============================================================================
+
+# List Clients (Paginated)
+query ListClients {
+  clients(pagination: { first: 10 }, filter: { status: "ACTIVE" }) {
+    edges {
+      cursor
+      node {
+        id
+        name
+        industry
+        website
+        billingEmail
+        status
+        createdAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+    totalCount
+  }
+}
+
+# Get Single Client with Details
+query GetClient {
+  client(id: "client-id-123") {
+    id
+    name
+    industry
+    website
+    billingEmail
+    contacts {
+      id
+      firstName
+      lastName
+      email
+      phone
+      title
+    }
+    sites {
+      id
+      name
+      address
+      city
+    }
+    assets {
+      id
+      name
+      type
+      status
+      ipAddress
+    }
+    tickets {
+      id
+      title
+      status
+      priority
+    }
+    contracts {
+      id
+      contractNumber
+      type
+      value
+    }
+  }
+}
+
+# Create Client
+mutation CreateClient {
+  createClient(
+    input: {
+      name: "New Client Company"
+      industry: "Technology"
+      website: "https://example.com"
+      billingEmail: "billing@example.com"
+    }
+  ) {
+    id
+    name
+    industry
+    status
+    createdAt
+  }
+}
+
+# Update Client
+mutation UpdateClient {
+  updateClient(
+    id: "client-id-123"
+    input: {
+      name: "Updated Company Name"
+      industry: "Healthcare"
+      website: "https://updated.com"
+    }
+  ) {
+    id
+    name
+    industry
+    website
+    updatedAt
+  }
+}
+
+# Delete Client
+mutation DeleteClient {
+  deleteClient(id: "client-id-123")
+}
+
+# ============================================================================
+# TICKETS
+# ============================================================================
+
+# List Tickets (Paginated with Filters)
+query ListTickets {
+  tickets(
+    pagination: { first: 20 }
+    filter: { status: OPEN, priority: HIGH }
+  ) {
+    edges {
+      cursor
+      node {
+        id
+        title
+        description
+        status
+        priority
+        client {
+          id
+          name
+        }
+        assignee {
+          id
+          firstName
+          lastName
+          email
+        }
+        requester {
+          id
+          firstName
+          lastName
+        }
+        createdAt
+        updatedAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    totalCount
+  }
+}
+
+# Tickets by Status
+query TicketsByStatus {
+  ticketsByStatus(status: IN_PROGRESS, pagination: { first: 50 }) {
+    nodes {
+      id
+      title
+      priority
+      assignee {
+        firstName
+        lastName
+      }
+      notes {
+        id
+        content
+        isPublic
+        author {
+          firstName
+          lastName
+        }
+        createdAt
+      }
+    }
+    totalCount
+  }
+}
+
+# Get Single Ticket with Full Details
+query GetTicket {
+  ticket(id: "ticket-id-123") {
+    id
+    title
+    description
+    status
+    priority
+    client {
+      name
+      billingEmail
+    }
+    assignee {
+      firstName
+      lastName
+      email
+    }
+    requester {
+      firstName
+      lastName
+      email
+    }
+    notes {
+      id
+      content
+      isPublic
+      author {
+        firstName
+        lastName
+      }
+      attachments {
+        id
+        fileName
+        url
+      }
+      createdAt
+    }
+    timeEntries {
+      id
+      duration
+      billable
+      description
+      user {
+        firstName
+        lastName
+      }
+      createdAt
+    }
+    activities {
+      id
+      type
+      description
+      user {
+        firstName
+      }
+      createdAt
+    }
+    attachments {
+      id
+      fileName
+      fileSize
+      mimeType
+      url
+    }
+    estimatedResolution
+    resolvedAt
+    createdAt
+    updatedAt
+  }
+}
+
+# Create Ticket
+mutation CreateTicket {
+  createTicket(
+    input: {
+      title: "Critical: Database connection failures"
+      description: "Production database is intermittently disconnecting. Application experiencing 503 errors."
+      clientId: "client-id-123"
+      priority: CRITICAL
+      assigneeId: "user-id-456"
+    }
+  ) {
+    id
+    title
+    status
+    priority
+    createdAt
+  }
+}
+
+# Update Ticket
+mutation UpdateTicket {
+  updateTicket(
+    id: "ticket-id-123"
+    input: {
+      title: "Updated: Database connection issues"
+      status: IN_PROGRESS
+      priority: HIGH
+    }
+  ) {
+    id
+    title
+    status
+    priority
+    updatedAt
+  }
+}
+
+# Assign Ticket
+mutation AssignTicket {
+  assignTicket(ticketId: "ticket-id-123", userId: "user-id-789") {
+    id
+    title
+    assignee {
+      id
+      firstName
+      lastName
+    }
+  }
+}
+
+# Add Ticket Note
+mutation AddTicketNote {
+  addTicketNote(
+    ticketId: "ticket-id-123"
+    content: "Restarted database service. Monitoring connection stability."
+    isPublic: false
+  ) {
+    id
+    content
+    author {
+      firstName
+      lastName
+    }
+    createdAt
+  }
+}
+
+# Add Time Entry
+mutation AddTimeEntry {
+  addTimeEntry(
+    input: {
+      ticketId: "ticket-id-123"
+      duration: 120
+      billable: true
+      description: "Investigation and database restart"
+    }
+  ) {
+    id
+    duration
+    billable
+    description
+    user {
+      firstName
+      lastName
+    }
+    createdAt
+  }
+}
+
+# Merge Tickets
+mutation MergeTickets {
+  mergeTickets(sourceId: "ticket-id-111", targetId: "ticket-id-222") {
+    id
+    status
+    title
+  }
+}
+
+# ============================================================================
+# ASSETS
+# ============================================================================
+
+# List Assets (Paginated)
+query ListAssets {
+  assets(
+    pagination: { first: 25 }
+    filter: { type: SERVER, status: ACTIVE }
+  ) {
+    edges {
+      node {
+        id
+        name
+        type
+        status
+        serialNumber
+        ipAddress
+        osVersion
+        client {
+          name
+        }
+        site {
+          name
+          city
+        }
+        lastHeartbeat
+      }
+    }
+    totalCount
+  }
+}
+
+# Get Single Asset with Details
+query GetAsset {
+  asset(id: "asset-id-123") {
+    id
+    name
+    type
+    status
+    serialNumber
+    ipAddress
+    macAddress
+    osVersion
+    client {
+      name
+    }
+    site {
+      name
+      address
+    }
+    software {
+      id
+      name
+      version
+      publisher
+      installDate
+    }
+    disks
+    network
+    alerts {
+      id
+      severity
+      title
+      status
+    }
+    lastHeartbeat
+    createdAt
+  }
+}
+
+# Assets by Client
+query AssetsByClient {
+  assetsByClient(
+    clientId: "client-id-123"
+    pagination: { first: 50 }
+  ) {
+    nodes {
+      id
+      name
+      type
+      status
+      ipAddress
+    }
+    totalCount
+  }
+}
+
+# Register Asset
+mutation RegisterAsset {
+  registerAsset(
+    input: {
+      name: "PROD-DB-SERVER-01"
+      type: SERVER
+      serialNumber: "SN-12345-67890"
+      ipAddress: "192.168.1.50"
+      macAddress: "00:1A:2B:3C:4D:5E"
+      osVersion: "Windows Server 2022"
+      clientId: "client-id-123"
+      siteId: "site-id-456"
+    }
+  ) {
+    id
+    name
+    type
+    status
+    ipAddress
+    createdAt
+  }
+}
+
+# Update Asset
+mutation UpdateAsset {
+  updateAsset(
+    id: "asset-id-123"
+    input: {
+      osVersion: "Windows Server 2022 (Updated)"
+      ipAddress: "192.168.1.51"
+    }
+  ) {
+    id
+    osVersion
+    ipAddress
+    updatedAt
+  }
+}
+
+# Retire Asset
+mutation RetireAsset {
+  retireAsset(id: "asset-id-123") {
+    id
+    status
+    updatedAt
+  }
+}
+
+# ============================================================================
+# ALERTS
+# ============================================================================
+
+# List Alerts (Paginated)
+query ListAlerts {
+  alerts(
+    pagination: { first: 30 }
+    filter: { severity: HIGH, status: NEW }
+  ) {
+    edges {
+      node {
+        id
+        severity
+        status
+        title
+        message
+        monitorType
+        asset {
+          name
+          ipAddress
+        }
+        createdAt
+      }
+    }
+    totalCount
+  }
+}
+
+# Active Alerts
+query ActiveAlerts {
+  activeAlerts {
+    id
+    severity
+    status
+    title
+    message
+    monitorType
+    threshold
+    currentValue
+    asset {
+      id
+      name
+      ipAddress
+      client {
+        name
+      }
+    }
+    createdAt
+  }
+}
+
+# Acknowledge Alert
+mutation AcknowledgeAlert {
+  acknowledgeAlert(id: "alert-id-123") {
+    id
+    status
+    acknowledgedAt
+    acknowledgedBy
+  }
+}
+
+# Resolve Alert
+mutation ResolveAlert {
+  resolveAlert(id: "alert-id-123") {
+    id
+    status
+    resolvedAt
+    resolvedBy
+  }
+}
+
+# Suppress Alert
+mutation SuppressAlert {
+  suppressAlert(
+    id: "alert-id-123"
+    until: "2026-03-30T10:00:00Z"
+  ) {
+    id
+    status
+    suppressedAt
+    suppressedUntil
+  }
+}
+
+# ============================================================================
+# CONTRACTS & INVOICING
+# ============================================================================
+
+# List Contracts
+query ListContracts {
+  contracts(pagination: { first: 20 }) {
+    id
+    contractNumber
+    type
+    status
+    value
+    billingCycle
+    startDate
+    endDate
+    client {
+      name
+      billingEmail
+    }
+    invoices {
+      id
+      invoiceNumber
+      status
+      amount
+      dueDate
+    }
+    createdAt
+  }
+}
+
+# Get Contract
+query GetContract {
+  contract(id: "contract-id-123") {
+    id
+    contractNumber
+    type
+    status
+    value
+    billingCycle
+    description
+    startDate
+    endDate
+    client {
+      name
+    }
+    invoices {
+      id
+      invoiceNumber
+      status
+      amount
+      dueDate
+      lineItems {
+        description
+        quantity
+        unitPrice
+        total
+      }
+    }
+  }
+}
+
+# Create Contract
+mutation CreateContract {
+  createContract(
+    input: {
+      contractNumber: "CNT-2024-001"
+      clientId: "client-id-123"
+      type: MANAGED_SERVICES
+      startDate: "2026-03-01T00:00:00Z"
+      endDate: "2027-03-01T00:00:00Z"
+      value: 5000
+      billingCycle: MONTHLY
+      description: "Annual managed services contract"
+    }
+  ) {
+    id
+    contractNumber
+    type
+    value
+    createdAt
+  }
+}
+
+# Generate Invoice
+mutation GenerateInvoice {
+  generateInvoice(contractId: "contract-id-123") {
+    id
+    invoiceNumber
+    status
+    amount
+    dueDate
+    lineItems {
+      description
+      quantity
+      unitPrice
+      total
+    }
+  }
+}
+
+# ============================================================================
+# SCRIPTS
+# ============================================================================
+
+# List Scripts
+query ListScripts {
+  scripts(pagination: { first: 20 }) {
+    id
+    name
+    description
+    language
+    parameters
+    createdAt
+  }
+}
+
+# Script Execution History
+query ScriptExecutionHistory {
+  scriptExecutionHistory(
+    scriptId: "script-id-123"
+    pagination: { first: 50 }
+  ) {
+    id
+    status
+    startedAt
+    completedAt
+    output
+    error
+    exitCode
+    asset {
+      name
+      ipAddress
+    }
+  }
+}
+
+# Create Script
+mutation CreateScript {
+  createScript(
+    input: {
+      name: "Windows Update Scanner"
+      description: "Scans for available Windows updates"
+      language: POWERSHELL
+      content: "Get-WindowsUpdate -ListOnly"
+      parameters: { interval: 86400 }
+    }
+  ) {
+    id
+    name
+    language
+    createdAt
+  }
+}
+
+# Execute Script
+mutation ExecuteScript {
+  executeScript(scriptId: "script-id-123", assetId: "asset-id-456") {
+    id
+    status
+    startedAt
+    script {
+      name
+    }
+    asset {
+      name
+    }
+  }
+}
+
+# ============================================================================
+# POLICIES
+# ============================================================================
+
+# List Policies
+query ListPolicies {
+  policies(pagination: { first: 25 }) {
+    id
+    name
+    type
+    description
+    isActive
+    createdAt
+  }
+}
+
+# Get Policy
+query GetPolicy {
+  policy(id: "policy-id-123") {
+    id
+    name
+    type
+    description
+    content
+    isActive
+    assignedAssets {
+      id
+      name
+    }
+  }
+}
+
+# Create Policy
+mutation CreatePolicy {
+  createPolicy(
+    input: {
+      name: "Security: Enforce Strong Passwords"
+      type: SECURITY
+      description: "Requires minimum 14 character passwords with complexity"
+      content: "All systems must enforce strong password policies..."
+    }
+  ) {
+    id
+    name
+    type
+    isActive
+  }
+}
+
+# Assign Policy
+mutation AssignPolicy {
+  assignPolicy(policyId: "policy-id-123", assetId: "asset-id-456") {
+    id
+    name
+    assignedAssets {
+      id
+      name
+    }
+  }
+}
+
+# ============================================================================
+# RUNBOOKS
+# ============================================================================
+
+# List Runbooks
+query ListRunbooks {
+  runbooks(pagination: { first: 20 }) {
+    id
+    name
+    description
+    trigger
+    isActive
+    createdAt
+  }
+}
+
+# Runbook Executions
+query RunbookExecutions {
+  runbookExecutions(
+    runbookId: "runbook-id-123"
+    pagination: { first: 50 }
+  ) {
+    id
+    status
+    startedAt
+    completedAt
+    output
+    error
+  }
+}
+
+# Create Runbook
+mutation CreateRunbook {
+  createRunbook(
+    input: {
+      name: "Restart Services Runbook"
+      description: "Automatically restart critical services on failure"
+      trigger: ALERT
+      steps: [
+        { action: "stop_service", service: "MyApp" }
+        { action: "wait", seconds: 5 }
+        { action: "start_service", service: "MyApp" }
+        { action: "verify_status", service: "MyApp" }
+      ]
+    }
+  ) {
+    id
+    name
+    trigger
+    isActive
+  }
+}
+
+# Execute Runbook
+mutation ExecuteRunbook {
+  executeRunbook(runbookId: "runbook-id-123") {
+    id
+    status
+    startedAt
+  }
+}
+
+# ============================================================================
+# DASHBOARD & REPORTING
+# ============================================================================
+
+# Get Dashboard Widgets
+query GetDashboardWidgets {
+  dashboardWidgets(dashboardId: "dashboard-id-123") {
+    id
+    type
+    title
+    config
+    position
+  }
+}
+
+# Report Data
+query GetReportData {
+  reportData(
+    dateRange: {
+      start: "2026-03-01T00:00:00Z"
+      end: "2026-03-24T23:59:59Z"
+    }
+  )
+}
+
+# ============================================================================
+# SUBSCRIPTIONS
+# ============================================================================
+
+# Subscribe to New Alerts
+subscription OnAlertCreated {
+  alertCreated {
+    id
+    title
+    severity
+    status
+    asset {
+      name
+      ipAddress
+    }
+    createdAt
+  }
+}
+
+# Subscribe to Ticket Updates
+subscription OnTicketUpdated {
+  ticketUpdated(ticketId: "ticket-id-123") {
+    id
+    title
+    status
+    priority
+    assignee {
+      firstName
+      lastName
+    }
+    updatedAt
+  }
+}
+
+# Subscribe to Script Output
+subscription OnScriptOutput {
+  scriptOutput(executionId: "execution-id-123")
+}
+
+# Subscribe to Agent Heartbeat
+subscription OnAgentHeartbeat {
+  agentHeartbeat
+}
+
+# Subscribe to Patch Deploy Progress
+subscription OnPatchDeployProgress {
+  patchDeployProgress
+}

@@ -1,0 +1,42 @@
+{
+  "name": "@dSuperOps/api",
+  "version": "0.1.0",
+  "description": "GraphQL API Gateway for dSuperOps",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon --exec tsx src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "vitest",
+    "test:ui": "vitest --ui"
+  },
+  "dependencies": {
+    "@apollo/server": "^4.10.1",
+    "@apollo/subgraph": "^2.8.1",
+    "graphql": "^16.8.1",
+    "graphql-tag": "^2.12.6",
+    "graphql-ws": "^5.14.0",
+    "ws": "^8.15.0",
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "dotenv": "^16.3.1",
+    "jsonwebtoken": "^9.1.2",
+    "dataloader": "^2.2.2",
+    "@prisma/client": "^5.8.0",
+    "graphql-subscriptions": "^2.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "@types/node": "^20.10.6",
+    "@types/express": "^4.17.21",
+    "@types/cors": "^2.8.17",
+    "@types/jsonwebtoken": "^9.0.7",
+    "vitest": "^1.1.0",
+    "@vitest/ui": "^1.1.0",
+    "tsx": "^4.7.0",
+    "nodemon": "^3.0.2",
+    "@types/ws": "^8.5.10"
+  }
+}

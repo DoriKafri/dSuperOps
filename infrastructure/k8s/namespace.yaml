@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dsuperops
+  labels:
+    name: dsuperops
+    environment: production
+  annotations:
+    description: "dSuperOps namespace for all application services"
